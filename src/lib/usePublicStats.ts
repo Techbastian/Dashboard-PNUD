@@ -24,7 +24,8 @@ export async function consultarStats(op: OpcionesStats = {}): Promise<PublicStat
   const { data, error } = await supabase.rpc('dashboard_public_stats', {
     p_cohort_id: config.identidad.cohortId,
     p_grupos: config.grupos,
-    p_opciones: { preguntas: (op.preguntas ?? []).map(paraFuncion), uniones: config.uniones, hasta: op.hasta, filtro: op.filtro, con: op.con },
+    p_opciones: { preguntas: (op.preguntas ?? []).map(paraFuncion), uniones: config.uniones, hasta: op.hasta, filtro: op.filtro, con: op.con,
+      jovenes: config.jovenes ?? undefined },   // D-86 (v18, A-83)
   });
   if (error) throw new Error(error.message);
   if (data == null) throw new Error('La cohorte no existe o está en borrador.');

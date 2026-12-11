@@ -205,6 +205,9 @@ export interface DashboardConfig {
   documentos: { cargar: boolean };
   /** D-69: correo de resumen diario (n8n). Se publica como `resumen-diario.json` en el build. */
   resumenDiario: ResumenDiario;
+  /** D-86: rango de edad de «jóvenes» (años cumplidos, inclusivo). Con él, cada meta muestra cuántas personas jóvenes
+   *  cuenta, en total y por género (función v18, A-83). null = no se muestra. */
+  jovenes: { desde: number; hasta: number } | null;
 }
 
 /** D-69: cifras que trae `dashboard_resumen_diario` (A-42) y que el correo sabe mostrar. */
@@ -253,7 +256,17 @@ export function parseConfigMd(md: string): DashboardConfig {
     documentos: validarDocumentos(c.documentos),
     resumenDiario: validarResumenDiario(c.resumenDiario),
     reporte: validarReporte(c.reporte, c.preguntas),
+    jovenes: validarJovenes(c.jovenes),
   };
+}
+
+function validarJovenes(j: unknown): DashboardConfig['jovenes'] {
+  if (j == null || j === false) return null;
+  const x = j as { desde?: unknown; hasta?: unknown };
+  const ok = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 99;
+  if (!ok(x.desde) || !ok(x.hasta) || (x.desde as number) > (x.hasta as number))
+    throw new Error('dashboard.config.md: jovenes necesita desde y hasta (enteros de 0 a 99, desde ≤ hasta)');
+  return { desde: x.desde as number, hasta: x.hasta as number };
 }
 
 function validarResumenDiario(r: unknown): ResumenDiario {

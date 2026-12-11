@@ -173,7 +173,7 @@ function Metas({ data }: { data: PublicStats }) {
             <div>
               {config.metas.filter(m => String(m.fase ?? 1) === f).map(m => (
                 <MetaFila key={m.meta} label={m.meta} ayuda={m.ayuda} actual={valorN(data, m.actual)} objetivo={objetivoDe(data, m.meta)}
-                  genero={desgloseDe(data, m.actual, m.genero)} soloValor={m.soloValor} />
+                  genero={desgloseDe(data, m.actual, m.genero)} soloValor={m.soloValor} jovenes={config.jovenes} />
               ))}
             </div>
           </TarjetaBloque>
@@ -231,7 +231,7 @@ function ContenidoPestana({ p, data, imprimir }: { p: Pestana; data: PublicStats
       {p.embudo && config.embudo.length > 0 && (
         <ErrorBoundary nombre="embudo">
           <TarjetaBloque titulo="Ruta de la persona" subtitulo="Cuántas personas llegan a cada etapa">
-            <EmbudoBloques etapas={config.embudo.map(e => ({ etapa: nombreEtapa(e), n: valorN(data, e.valor), genero: desgloseDe(data, e.valor, e.genero) }))} />
+            <EmbudoBloques etapas={config.embudo.map(e => ({ etapa: nombreEtapa(e), n: valorN(data, e.valor), genero: desgloseDe(data, e.valor, e.genero) }))} jovenes={config.jovenes} />
           </TarjetaBloque>
         </ErrorBoundary>
       )}

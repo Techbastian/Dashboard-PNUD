@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import { AlertTriangle, Filter } from 'lucide-react';
 import { num } from '../lib/formato';
-import { cuantas, nombreGenero, partes, type Desglose } from '../lib/genero';
+import { cuantas, jovenesDe, nombreGenero, partes, type Desglose } from '../lib/genero';
 import { SinDatos } from './Comunes';
 
 const HOMBRES = '#94a3b8';
@@ -29,6 +29,29 @@ export function LineaGenero({ d, claro, compacta }: { d: Desglose; claro?: boole
         <span key={p.categoria} className="inline-flex items-center gap-1 whitespace-nowrap">
           <span className={`size-2 rounded-full ${claro ? 'ring-1 ring-white/70' : ''}`} style={{ background: colorGenero(p.categoria) }} aria-hidden />
           {compacta && (p.categoria === 'Mujer' || p.categoria === 'Hombre') ? p.categoria[0] : nombreGenero(p.categoria)} <b className={claro ? 'text-white' : 'text-slate-700'}>{num(p.n)}</b>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * D-86: «Jóvenes (18 a 28 años) 169 · M 102 · H 67» debajo de la línea de género. Nada si la función no trae `jovenes`.
+ * `claro` = sobre fondo oscuro; `compacta` = «Jóvenes 18–28» (bloques del embudo).
+ */
+export function LineaJovenes({ d, rango, claro, compacta }: { d: Desglose; rango: { desde: number; hasta: number }; claro?: boolean; compacta?: boolean }) {
+  const j = jovenesDe(d);
+  if (!j) return null;
+  const titulo = compacta ? `Jóvenes ${rango.desde}–${rango.hasta}` : `Jóvenes (${rango.desde} a ${rango.hasta} años)`;
+  const fuerte = claro ? 'text-white' : 'text-slate-700';
+  return (
+    <p className={`flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-bold leading-snug tnum ${claro ? 'text-white/90' : 'text-slate-500'}`}
+      aria-label={`Jóvenes de ${rango.desde} a ${rango.hasta} años: ${j.total}; ${j.partes.map(p => `${nombreGenero(p.categoria)} ${p.n}`).join(', ')}`}>
+      <span className="whitespace-nowrap">{titulo} <b className={fuerte}>{num(j.total)}</b></span>
+      {j.partes.map(p => (
+        <span key={p.categoria} className="inline-flex items-center gap-1 whitespace-nowrap">
+          <span className={`size-2 rounded-full ${claro ? 'ring-1 ring-white/70' : ''}`} style={{ background: colorGenero(p.categoria) }} aria-hidden />
+          {p.categoria === 'Mujer' || p.categoria === 'Hombre' ? p.categoria[0] : p.categoria} <b className={fuerte}>{num(p.n)}</b>
         </span>
       ))}
     </p>
@@ -161,8 +184,9 @@ export function estadoMeta(actual: number | null, objetivo: number | null): Esta
 }
 
 /** Una meta dentro de la tarjeta de su producto: etiqueta + estado, barra, actual / objetivo y %. */
-export function MetaFila({ label, ayuda, actual, objetivo, genero, soloValor }: {
+export function MetaFila({ label, ayuda, actual, objetivo, genero, soloValor, jovenes }: {
   label: string; ayuda?: string; actual: number | null; objetivo: number | null; /** D-80 */ genero?: Desglose | null;
+  /** D-86: rango de jóvenes (config); con él, debajo del género va cuántas son jóvenes. */ jovenes?: { desde: number; hasta: number } | null;
   /** D-85: solo la cantidad (sin barra, objetivo, % ni estado). */ soloValor?: boolean;
 }) {
   const est = estadoMeta(actual, objetivo);
@@ -172,7 +196,7 @@ export function MetaFila({ label, ayuda, actual, objetivo, genero, soloValor }: 
       <div className="min-w-0">
         <p className="text-[13px] font-bold text-slate-700 leading-snug">{label}</p>
         {ayuda && <p className="text-[10px] font-bold text-slate-400 mt-0.5">{ayuda}</p>}
-        {genero && actual != null && <div className="mt-1"><LineaGenero d={genero} /></div>}
+        {genero && actual != null && <div className="mt-1 space-y-0.5"><LineaGenero d={genero} />{jovenes && <LineaJovenes d={genero} rango={jovenes} />}</div>}
       </div>
       <p className="text-xl font-black text-slate-800 tnum text-right">{actual == null ? '—' : num(actual)}</p>
     </div>
@@ -184,7 +208,7 @@ export function MetaFila({ label, ayuda, actual, objetivo, genero, soloValor }: 
           {label} <span className={`ml-1 inline-block align-middle text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${cls}`}>{txt}</span>
         </p>
         {ayuda && <p className="text-[10px] font-bold text-slate-400 mt-0.5">{ayuda}</p>}
-        {genero && actual != null && <div className="mt-1"><LineaGenero d={genero} /></div>}
+        {genero && actual != null && <div className="mt-1 space-y-0.5"><LineaGenero d={genero} />{jovenes && <LineaJovenes d={genero} rango={jovenes} />}</div>}
       </div>
       <div className="hidden sm:block">
         <Barra v={actual ?? 0} max={objetivo ?? 0} color={est === 'cumplida' ? 'bg-emerald-500' : 'bg-brand'} label={label} />
@@ -221,7 +245,8 @@ export function AlertaFoco({ children }: { children: ReactNode }) {
 }
 
 /** Embudo de la ruta en bloques: rampa de un tono, de la etapa más oscura (registro) a la más clara. */
-export function EmbudoBloques({ etapas }: { etapas: { etapa: string; n: number | null; genero?: Desglose | null }[] }) {
+export function EmbudoBloques({ etapas, jovenes }: { etapas: { etapa: string; n: number | null; genero?: Desglose | null }[];
+  /** D-86: rango de jóvenes (config); con él, cada etapa dice cuántas son jóvenes. */ jovenes?: { desde: number; hasta: number } | null }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
       {etapas.map((e, i) => {
@@ -231,7 +256,12 @@ export function EmbudoBloques({ etapas }: { etapas: { etapa: string; n: number |
           <div key={e.etapa} className="rounded-xl px-4 py-3.5" style={{ background: fondo }}>
             <p className={`text-2xl font-black tnum ${claro ? 'text-slate-800' : 'text-white'}`}>{e.n == null ? '—' : num(e.n)}</p>
             <p className={`text-[11px] font-bold ${claro ? 'text-slate-600' : 'text-white/85'}`}>{e.etapa}{e.n == null ? ' · sin fuente' : ''}</p>
-            {e.genero && e.n != null && <div className="mt-1.5"><LineaGenero d={e.genero} claro={!claro} compacta /></div>}
+            {e.genero && e.n != null && (
+              <div className="mt-1.5 space-y-0.5">
+                <LineaGenero d={e.genero} claro={!claro} compacta />
+                {jovenes && <LineaJovenes d={e.genero} rango={jovenes} claro={!claro} compacta />}
+              </div>
+            )}
           </div>
         );
       })}

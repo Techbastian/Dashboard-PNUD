@@ -7,7 +7,8 @@
  */
 import { resolver, valorEn } from './ruta';
 
-export interface ParteGenero { categoria: string; n: number }
+/** D-86: `jovenes` = cuántas de esas personas están en el rango de jóvenes (función v18, A-83); ausente en v17 o antes. */
+export interface ParteGenero { categoria: string; n: number; jovenes?: number }
 export type Desglose = ParteGenero[];
 
 /** Ruta del conteo → ruta de su lista por género (función v16). */
@@ -36,7 +37,8 @@ export function desgloseEn(data: unknown, ruta: string | null): Desglose | null 
   // Como en ruta.ts: un elemento que no está en una lista que SÍ existe (p. ej. aún no hay asistencia a ese tipo) vale 0.
   if (x === undefined && resolver(data, ruta).estado === 'ok') return [];
   if (!Array.isArray(x)) return null;
-  return x.map(e => ({ categoria: String(e?.categoria ?? '—'), n: Number(e?.n ?? 0) }));
+  return x.map(e => ({ categoria: String(e?.categoria ?? '—'), n: Number(e?.n ?? 0),
+    ...(typeof e?.jovenes === 'number' ? { jovenes: e.jovenes } : {}) }));
 }
 
 /** Atajo: desglose de una cifra a partir de su ruta de valor. */
@@ -46,6 +48,16 @@ const ORDEN = ['Mujer', 'Hombre', 'No binario', 'Prefiere no decir', 'Otro', 'Si
 const PLURAL: Record<string, string> = { Mujer: 'Mujeres', Hombre: 'Hombres' };
 export const nombreGenero = (c: string) => PLURAL[c] ?? c;
 export const cuantas = (d: Desglose | null | undefined, c: string) => d?.find(x => x.categoria === c)?.n ?? 0;
+
+/**
+ * D-86: jóvenes del conteo: total y por género (Mujer y Hombre siempre; las demás solo si tienen jóvenes).
+ * null si la lista no trae `jovenes` (función v17 o anterior).
+ */
+export function jovenesDe(d: Desglose | null | undefined): { total: number; partes: ParteGenero[] } | null {
+  if (!d || !d.some(x => typeof x.jovenes === 'number')) return null;
+  const ps = partes(d.map(x => ({ categoria: x.categoria, n: x.jovenes ?? 0 })));
+  return { total: ps.reduce((s, p) => s + p.n, 0), partes: ps };
+}
 
 /** Mujer y Hombre siempre; las demás solo si son > 0, en orden fijo. */
 export function partes(d: Desglose): ParteGenero[] {

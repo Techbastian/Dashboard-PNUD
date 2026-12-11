@@ -71,7 +71,7 @@ metas:
   - { fase: 2, meta: Personas con línea base,                      actual: "formularios[linea-base].personas" }
   - { fase: 2, meta: Planes de acción individuales,                actual: grupos.plan_accion, ayuda: "Plan de acción individual cargado en la Fase Documental. Solo lo tiene quien completó registro, línea base y perfilamiento (P-53)" }
   - { fase: 2, meta: Espacios de aprendizaje con la población,     actual: "formacion.eventos_por_tipo[espacio_aprendizaje].realizados", ayuda: Eventos de tipo «Espacio de aprendizaje» ya realizados }
-  # P3 Intermediación laboral (P-80, P-81): personas intermediadas (objetivo 200 en cohort_goals, A-77) y remisiones en
+  # P3 Intermediación laboral (P-80, P-81): personas intermediadas (objetivo 200 en cohort_goals, A-78) y remisiones en
   # total. Ambas con la regla atribuible de A-16. Remisiones = postulaciones, no personas (función v17, A-76); sin objetivo.
   - { fase: 3, meta: Personas intermediadas,                       actual: empleabilidad.personas_postuladas_aliadas, ayuda: "Personas con al menos una remisión a una vacante de empresa del proyecto o externa registrada por el equipo" }
   - { fase: 3, meta: Remisiones a vacantes en total,               actual: empleabilidad.postulaciones_aliadas, soloValor: true, ayuda: "Todas las remisiones hasta hoy; una persona puede tener varias" }   # P-82: solo la cantidad
@@ -83,6 +83,8 @@ metas:
   - { fase: 5, meta: Personas vinculadas laboralmente,             actual: empleabilidad.colocados }
   - { fase: 5, meta: Mujeres vinculadas laboralmente,              actual: empleabilidad.colocados_mujeres }
   - { fase: 5, meta: Personas vinculadas con seguimiento,          actual: grupos.seguimiento, ayuda: Con al menos un soporte de seguimiento poscolocación }
+# P-90 (D-86): cada meta con línea por género muestra también cuántas personas jóvenes cuenta (función v18, A-83)
+jovenes: { desde: 18, hasta: 28 }
 fases:
   1: Producto 1 · Gestión empresarial
   2: Producto 2 · Mapeo y focalización

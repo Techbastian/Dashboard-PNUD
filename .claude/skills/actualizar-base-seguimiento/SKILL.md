@@ -16,6 +16,8 @@ Todo el detalle (reglas, mapa de las 81 columnas, columnas sin equivalente) est�
 3. Si hubo perfilamientos nuevos (preguntar o revisar `EVENTOS\Carpetas perfilamientos`), agregar `--releer-perfiles`.
 4. Desde `databases/base_seguimiento/`: `python actualizar.py participantes` (con `--prueba` si Sebastián quiere ver
    antes una copia).
+4b. Remisiones (P-84): `python actualizar.py remisiones` con el mismo resultado (no hace falta otra consulta).
+   Si avisa de colocaciones en la plataforma, contárselo a Sebastián (la hoja de colocaciones aún no tiene subcomando).
 5. Informar: total de personas, nuevas y que salieron, filas amarillas, sexo distinto del registro, fechas imposibles,
    perfilamientos sin cruzar y la ruta del respaldo. Si aparece un perfilamiento sin cruzar de alguien que sí está en
    la plataforma, agregarlo a los casos «revisado a mano» de `perfiles.py` y volver a correr.
